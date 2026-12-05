@@ -4,6 +4,17 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- Apex theme screenshot and author details, shown on **Appearance → Themes**.
+
+### Changed
+- Local passwords no longer log anyone in, and password resets are off. `wp-login.php` no longer shows a form: sign in at `/login/` (or `wp-login.php?force_redirect=1`), which goes straight to Authentik. Other visits (expired sessions, logged-out visits to `wp-admin`) go to the home page, and SSO users with no mapped group get the 403 error page. The "session expired" pop-up in wp-admin is off, since it loaded the old form.
+- `composer.json` describes this site instead of Bedrock, and the project is now unlicensed (all rights reserved). `LICENSE.md` is gone; Bedrock's MIT notice moved to the README's "License" section.
+
+### Fixed
+- WordPress no longer offers wordpress.org's unrelated "Apex" theme as an update to this one (`Update URI: false` in the theme header). Both share the `apex` folder name, and applying that update replaced the whole theme. Only environments that allow dashboard updates (development) were exposed.
+- `composer lint` no longer fails on WordPress's generated `web/app/upgrade/` folder.
+
 ## [1.1.0] - 2026-11-23
 
 WordPress 7.1, a simpler home page, Astra removed, and the non-SSO logins closed.

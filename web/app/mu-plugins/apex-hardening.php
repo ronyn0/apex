@@ -20,3 +20,35 @@ add_filter('wp_headers', function (array $headers) {
 
 // Application passwords (REST API / XML-RPC logins with a generated password).
 add_filter('wp_is_application_passwords_available', '__return_false');
+
+// Local passwords: nothing may log in with one, wherever it is submitted.
+// SSO logins set the auth cookie directly and never pass through here.
+remove_filter('authenticate', 'wp_authenticate_username_password', 20);
+remove_filter('authenticate', 'wp_authenticate_email_password', 20);
+add_filter('allow_password_reset', '__return_false');
+
+/**
+ * wp-login.php has no login form any more. Sign-in starts at
+ * wp-login.php?force_redirect=1, which the OIDC plugin sends straight to
+ * Authentik on `init`, before this runs. Everything else (expired sessions,
+ * logged-out visits to wp-admin, lost-password and register links) goes to
+ * the home page. SSO users refused for having no mapped group get the 403 page.
+ */
+add_action('login_init', function () {
+    $action = $_REQUEST['action'] ?? 'login';
+
+    // Logout, password-protected posts and privacy-request confirmations
+    // don't involve a login.
+    if (in_array($action, ['logout', 'postpass', 'confirmaction'], true)) {
+        return;
+    }
+
+    $target = ($_GET['login-error'] ?? '') === 'unauthorized' ? home_url('/error/403/') : home_url('/');
+
+    wp_safe_redirect($target);
+    exit;
+}, 100);
+
+// The "session expired" pop-up in wp-admin loads the login form in a frame.
+// That form is gone, so let the next page load redirect instead.
+remove_action('admin_enqueue_scripts', 'wp_auth_check_load');
