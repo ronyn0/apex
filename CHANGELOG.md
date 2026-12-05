@@ -4,6 +4,9 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- The Apex theme's version now matches the site release, so **Appearance → Themes** shows which release is deployed. It jumps from 1.0.0 to the current release.
+
 ## [1.2.1] - 2026-12-05
 
 Dependency updates, including a security fix for the SSO plugin.
