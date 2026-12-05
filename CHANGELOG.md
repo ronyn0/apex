@@ -4,8 +4,15 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-05
+
+Another security fix for the SSO plugin, and the theme version now shows the release.
+
 ### Changed
-- The Apex theme's version now matches the site release, so **Appearance → Themes** shows which release is deployed. It jumps from 1.0.0 to the current release.
+- The Apex theme's version now matches the site release, so **Appearance → Themes** shows which release is deployed. It jumps from 1.0.0 to 1.2.2.
+
+### Security
+- OpenID Connect Generic 3.11.6 → 3.11.7. A returning user is now only matched on an exact match of their stored Authentik identity. A first SSO login only links to an existing WordPress account when that account's email matches the one Authentik sends (ignoring case); otherwise the login is refused and goes to the home page.
 
 ## [1.2.1] - 2026-12-05
 
@@ -109,7 +116,8 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/ronyn0/apex/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/ronyn0/apex/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ronyn0/apex/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ronyn0/apex/compare/v1.0.0...v1.1.0
