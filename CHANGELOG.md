@@ -12,7 +12,8 @@ Another security fix for the SSO plugin, and the theme version now shows the rel
 - The Apex theme's version now matches the site release, so **Appearance → Themes** shows which release is deployed. It jumps from 1.0.0 to 1.2.2.
 
 ### Security
-- OpenID Connect Generic 3.11.6 → 3.11.7. A returning user is now only matched on an exact match of their stored Authentik identity. A first SSO login only links to an existing WordPress account when that account's email matches the one Authentik sends (ignoring case); otherwise the login is refused and goes to the home page.
+- OpenID Connect Generic 3.11.6 → 3.11.7. A returning user is now only matched on an exact match of their stored Authentik identity. A first SSO login only links to an existing WordPress account when that account's email matches the one Authentik sends (ignoring case); otherwise the login is refused.
+- Refused account links now show the 403 error page, like users in no mapped group, instead of silently going to the home page.
 
 ## [1.2.1] - 2026-12-05
 
