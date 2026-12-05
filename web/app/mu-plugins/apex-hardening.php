@@ -32,7 +32,7 @@ add_filter('allow_password_reset', '__return_false');
  * wp-login.php?force_redirect=1, which the OIDC plugin sends straight to
  * Authentik on `init`, before this runs. Everything else (expired sessions,
  * logged-out visits to wp-admin, lost-password and register links) goes to
- * the home page. SSO users refused for having no mapped group get the 403 page.
+ * the home page. SSO logins the plugin refuses get the 403 page.
  */
 add_action('login_init', function () {
     $action = $_REQUEST['action'] ?? 'login';
@@ -43,7 +43,12 @@ add_action('login_init', function () {
         return;
     }
 
-    $target = ($_GET['login-error'] ?? '') === 'unauthorized' ? home_url('/error/403/') : home_url('/');
+    // Refusals get the 403 page: "unauthorized" is no mapped group, and the
+    // link-* codes are an SSO login the plugin wouldn't link to an existing
+    // account. Other errors (expired sessions, bad state) go home.
+    $error  = is_string($_GET['login-error'] ?? null) ? $_GET['login-error'] : '';
+    $denied = $error === 'unauthorized' || str_starts_with($error, 'link-');
+    $target = $denied ? home_url('/error/403/') : home_url('/');
 
     wp_safe_redirect($target);
     exit;

@@ -195,6 +195,7 @@ To release:
 
 1. While working on `dev`, add entries under `## [Unreleased]` in the changelog.
 2. Rename that section to `## [x.y.z] - YYYY-MM-DD`, add an empty `## [Unreleased]` above it, and update the links at the bottom (`[Unreleased]` compares `vx.y.z...HEAD`; `[x.y.z]` compares the previous tag with `vx.y.z`).
+   Set `Version: x.y.z` in [the theme's `style.css`](web/app/themes/apex/style.css) too. The theme version tracks the site version, so **Appearance → Themes** shows which release is deployed.
 3. Commit on `dev`, then merge to `main`, tag and push:
    ```sh
    git push origin dev
