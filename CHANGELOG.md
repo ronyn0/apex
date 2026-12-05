@@ -4,16 +4,25 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
+SSO-only logins with a new `/login/` address, and a fix for a theme-update mix-up.
+
 ### Added
+- `/login/` starts a sign-in and goes straight to Authentik.
 - Apex theme screenshot and author details, shown on **Appearance → Themes**.
 
 ### Changed
-- Local passwords no longer log anyone in, and password resets are off. `wp-login.php` no longer shows a form: sign in at `/login/` (or `wp-login.php?force_redirect=1`), which goes straight to Authentik. Other visits (expired sessions, logged-out visits to `wp-admin`) go to the home page, and SSO users with no mapped group get the 403 error page. The "session expired" pop-up in wp-admin is off, since it loaded the old form.
+- `wp-login.php` no longer shows a form. Visits to it (expired sessions, logged-out visits to `wp-admin`, lost-password links) go to the home page, and SSO users in no mapped group get the 403 error page. `wp-login.php?force_redirect=1` still starts a sign-in, the same as `/login/`.
+- The "session expired" pop-up in wp-admin is off, since it loaded the old form. If a session expires mid-edit, reload and sign in again.
 - `composer.json` describes this site instead of Bedrock, and the project is now unlicensed (all rights reserved). `LICENSE.md` is gone; Bedrock's MIT notice moved to the README's "License" section.
 
 ### Fixed
 - WordPress no longer offers wordpress.org's unrelated "Apex" theme as an update to this one (`Update URI: false` in the theme header). Both share the `apex` folder name, and applying that update replaced the whole theme. Only environments that allow dashboard updates (development) were exposed.
 - `composer lint` no longer fails on WordPress's generated `web/app/upgrade/` folder.
+
+### Security
+- Local WordPress passwords no longer log anyone in, on any route, and password resets are off (`mu-plugins/apex-hardening.php`). SSO is the only way in; if Authentik is down, use WP-CLI on the server.
 
 ## [1.1.0] - 2026-11-23
 
@@ -86,6 +95,7 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ronyn0/apex/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ronyn0/apex/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ronyn0/apex/releases/tag/v1.0.0
