@@ -4,6 +4,17 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-05
+
+Dependency updates, including a security fix for the SSO plugin.
+
+### Changed
+- vlucas/phpdotenv 5.8.0 → 5.8.1.
+- Pest 4 → 5 (PHPUnit 12 → 13), for tests only. Running the tests now needs PHP 8.4 or later; production installs without dev packages, so it's unaffected.
+
+### Security
+- OpenID Connect Generic 3.11.5 → 3.11.6. A WordPress user already linked to one Authentik identity can no longer be linked to a different one. If someone's account is recreated in lldap, clear the old link first (`wp user meta delete <user> openid-connect-generic-subject-identity`). Also fixes logins failing with "Cannot handle token with iat prior to" when Authentik's clock runs slightly ahead.
+
 ## [1.2.0] - 2026-12-05
 
 SSO-only logins with a new `/login/` address, and a fix for a theme-update mix-up.
@@ -95,7 +106,8 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/ronyn0/apex/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ronyn0/apex/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ronyn0/apex/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ronyn0/apex/releases/tag/v1.0.0
