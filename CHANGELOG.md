@@ -4,6 +4,12 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-05
+
+Comments are turned off, after spam comments reached the live site.
+
+### Removed
+- Comments and trackbacks, everywhere (`mu-plugins/apex-no-comments.php`). This overrides each post's discussion settings: the comment form, comment posting (form, REST API and trackbacks), comment feeds, and the Comments screens in wp-admin are all gone. Existing comments stay in the database but aren't shown.
 ## [1.2.2] - 2026-12-05
 
 Another security fix for the SSO plugin, and the theme version now shows the release.
@@ -117,7 +123,8 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/ronyn0/apex/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/ronyn0/apex/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/ronyn0/apex/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ronyn0/apex/compare/v1.1.0...v1.2.0
