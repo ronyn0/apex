@@ -81,7 +81,7 @@ Logs: `web/app/debug.log` (PHP, in development) and `/var/log/apache2/ronyn.test
 
 ## Single sign-on
 
-Users log in with **Login with OpenID Connect** on `wp-login.php`. Authentik is the identity provider, and lldap holds the users and groups.
+Users sign in at **`/login/`** (or `/wp/wp-login.php?force_redirect=1`), which goes straight to Authentik. Authentik is the identity provider, and lldap holds the users and groups.
 
 - The plugin reads `client_id`, `client_secret` and `issuer` from the `OIDC_*` constants. Everything else (endpoints, scopes, user linking) is set in `oidc-config.php` and overrides anything saved on **Settings → OpenID Connect Client**.
 - **Redirect URI.** Each environment's URL must be listed in the Authentik provider:
@@ -98,7 +98,7 @@ Users log in with **Login with OpenID Connect** on `wp-login.php`. Authentik is 
   Users in none of these groups can't log in through SSO, and no account is created for them.
 - **Removing access.** Taking someone out of a group applies at their next login. Their current session stays valid for up to 2 days. To cut access right away, deactivate the user or revoke their sessions in Authentik, and use **Log Out Everywhere** on their WordPress profile.
 - The plugin keeps a debug log (**Settings → OpenID Connect Client → Logs**) in development only.
-- **No other ways to log in.** [`apex-hardening.php`](web/app/mu-plugins/apex-hardening.php) switches off XML-RPC and application passwords. The normal `wp-login.php` form still works with each user's local password, for emergencies; keep those passwords long and unused.
+- **No other ways to log in.** [`apex-hardening.php`](web/app/mu-plugins/apex-hardening.php) switches off XML-RPC, application passwords, local passwords and password resets. Any other visit to `wp-login.php` (an expired session, a logged-out visit to `wp-admin`) redirects to the home page. Users refused for having no mapped group are sent to `/error/403/`. If Authentik is down, nobody can log in; use WP-CLI on the server instead.
 
 If login fails with `invalid_client`, the client secret in `.env` doesn't match Authentik.
 
@@ -207,3 +207,17 @@ To release:
 4. Do any server steps the changelog lists (`wp core update-db`, plugin activation, and so on), and watch `journalctl -t deploy-apex -f`.
 
 Pushing the tag also reaches the webhook, which answers `Ignored`; only the push to `main` deploys.
+
+## License
+
+Copyright (c) 2026 Ron Hiscock. All rights reserved.
+
+Built on [Bedrock](https://github.com/roots/bedrock), which is MIT-licensed. The Bedrock-derived files (`config/`, `web/index.php`, `web/wp-config.php`, `wp-cli.yml`) keep its notice:
+
+> Copyright (c) Roots Software LLC
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
