@@ -179,6 +179,12 @@ if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROT
     $_SERVER['HTTPS'] = 'on';
 }
 
+/**
+ * Umami analytics
+ */
+Config::define('UMAMI_SCRIPT_URL', env('UMAMI_SCRIPT_URL') ?: '');
+Config::define('UMAMI_WEBSITE_ID', env('UMAMI_WEBSITE_ID') ?: '');
+
 $env_config = __DIR__ . '/environments/' . WP_ENV . '.php';
 
 if (file_exists($env_config)) {
@@ -193,9 +199,3 @@ Config::apply();
 if (!defined('ABSPATH')) {
     define('ABSPATH', $webroot_dir . '/wp/');
 }
-
-/**
- * Umami analytics
- */
-Config::define('UMAMI_SCRIPT_URL', env('UMAMI_SCRIPT_URL') ?: '');
-Config::define('UMAMI_WEBSITE_ID', env('UMAMI_WEBSITE_ID') ?: '');
