@@ -2,9 +2,10 @@
 
 A personal WordPress blog at **https://ronyn.cx**, built on [Bedrock](https://roots.io/bedrock/). Composer manages WordPress core, plugins and themes. Logins go through Authentik single sign-on, and Authentik/lldap group membership sets each user's WordPress role. The custom **Apex** theme also serves themed error pages for the other apps behind the reverse proxy.
 
-- **WordPress** 7.1 (`roots/wordpress`), PHP ≥ 8.3
+- **WordPress** 7.2 (`roots/wordpress`), PHP ≥ 8.3
 - **Theme:** [`web/app/themes/apex`](web/app/themes/apex/), a minimal dark classic theme ([theme README](web/app/themes/apex/README.md)). Twenty Twenty-Five is installed as a fallback.
 - **SSO:** [OpenID Connect Generic](https://wordpress.org/plugins/daggerhart-openid-connect-generic/) plugin, configured in [`web/app/mu-plugins/oidc-config.php`](web/app/mu-plugins/oidc-config.php)
+- **Analytics:** self-hosted [Umami](https://umami.is/) at `stats.ronyn.cx`, added by [`web/app/mu-plugins/umami.php`](web/app/mu-plugins/umami.php) in production for visitors who aren't logged in
 - **Deploys:** a GitHub webhook pulls `main` onto the server
 - **Updates:** Dependabot opens Composer update PRs against `dev` every day
 
@@ -18,6 +19,7 @@ web/                       Document root
   app/
     mu-plugins/            Always-on plugins (tracked: single-file ones)
       oidc-config.php      SSO settings and group → role mapping
+      umami.php            Umami tracker (production, logged-out visitors)
     plugins/               Composer-installed (gitignored)
     themes/apex/           The site theme (tracked)
     uploads/               Media (gitignored)
@@ -40,6 +42,8 @@ Copy `.env.example` to `.env` and fill it in. The file is gitignored; keep it `c
 | `AUTH_KEY` … `NONCE_SALT` | Unique random values per environment ([generator](https://roots.io/salts.html)) |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | From the WordPress provider in Authentik |
 | `OIDC_ISSUER` | `https://auth.ronyn.cx/application/o/wordpress/` |
+| `UMAMI_SCRIPT_URL` | `https://stats.ronyn.cx/lib/r.js` |
+| `UMAMI_WEBSITE_ID` | The site's ID from Umami (**Settings → Websites**). The tracker is only added when `WP_ENV` is `production` and both Umami values are set |
 
 Production (no `WP_ENV`, or `production`) blocks file edits and plugin installs from the dashboard. Add or update plugins with Composer instead.
 
