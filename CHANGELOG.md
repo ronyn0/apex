@@ -4,6 +4,9 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+- Nightly database backups to Nextcloud (`bin/backup-db.sh`, `server/systemd/`), keeping 14 days. **Not active until installed on the server**: see README → Database backups.
+
 ## [1.5.0] - 2026-12-10
 
 WordPress 7.2.
