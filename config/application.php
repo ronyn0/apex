@@ -193,3 +193,9 @@ Config::apply();
 if (!defined('ABSPATH')) {
     define('ABSPATH', $webroot_dir . '/wp/');
 }
+
+/**
+ * Umami analytics
+ */
+Config::define('UMAMI_SCRIPT_URL', env('UMAMI_SCRIPT_URL') ?: '');
+Config::define('UMAMI_WEBSITE_ID', env('UMAMI_WEBSITE_ID') ?: '');
