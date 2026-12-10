@@ -4,6 +4,18 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-10
+
+WordPress 7.2.
+
+### Changed
+- WordPress 7.1.5 → 7.2. This changes the database (db version 61833 → 64486). **After deploying**, back up and run the database update on the server:
+  ```sh
+  sudo -u www-data wp db export - > ~/apex-pre-7.2.sql   # before the deploy
+  sudo -u www-data wp core update-db                      # straight after it
+  ```
+  Until you do, wp-admin shows a "Database update required" screen.
+
 ## [1.4.0] - 2026-12-10
 
 Visitor analytics with a self-hosted Umami instance.
@@ -134,7 +146,8 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/ronyn0/apex/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ronyn0/apex/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ronyn0/apex/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/ronyn0/apex/compare/v1.2.1...v1.2.2
