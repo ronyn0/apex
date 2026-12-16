@@ -4,6 +4,24 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-16
+
+Media uploads in the nightly backup.
+
+### Added
+- The nightly backup now also archives the media uploads (`web/app/uploads`) as `apex-uploads-YYYYMMDD-HHMMSS.tar.gz`, next to the database dump, with the same 14-day retention.
+
+### Changed
+- Backups go to `Backups/Apex` in Nextcloud instead of `Backups/apex`. **After deploying**, on the server: rename the existing `Backups/apex` folder to `Backups/Apex` in the Nextcloud web interface (so the existing backup moves with it), set `NC_DIR=Backups/Apex` in `/etc/apex-backup.env`, then reinstall the script and units and run it once:
+  ```sh
+  cd /var/www/apex
+  sudo install -m 755 -o root -g root bin/backup-db.sh /usr/local/sbin/apex-backup-db
+  sudo install -m 644 server/systemd/apex-backup.service server/systemd/apex-backup.timer /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl start apex-backup.service
+  sudo journalctl -t apex-backup -n 20      # ends with "Backup complete: …"
+  ```
+
 ## [1.6.0] - 2026-12-16
 
 Nightly database backups to Nextcloud.
@@ -156,7 +174,8 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/ronyn0/apex/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/ronyn0/apex/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ronyn0/apex/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ronyn0/apex/compare/v1.3.0...v1.4.0

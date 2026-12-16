@@ -26,7 +26,7 @@ web/                       Document root
   wp/                      WordPress core, Composer-installed (gitignored)
   deploy.php               Deploy webhook, server-only (gitignored)
 bin/setup-local.sh         Local Apache/PHP/MariaDB setup (Ubuntu)
-bin/backup-db.sh           Database backup to Nextcloud (installed on the server)
+bin/backup-db.sh           Database and uploads backup to Nextcloud (installed on the server)
 server/systemd/            Backup timer and service for the server
 ```
 
@@ -136,11 +136,16 @@ Permalinks are `/%postname%/`. The rewrite rules live in Apache's config rather 
 
 After changing Apache config, run `sudo apache2ctl configtest && sudo systemctl reload apache2`. Then check that `https://ronyn.cx/nextcloud/status.php` still responds.
 
-## Database backups
+## Backups
 
-A systemd timer on the server backs up the WordPress database to Nextcloud every night around 03:00, into `Backups/apex` in Ron's account, and keeps 14 days of backups. Uploads (`web/app/uploads`) aren't included yet.
+A systemd timer on the server backs up the WordPress database and the media uploads to Nextcloud every night around 03:00, into `Backups/Apex` in Ron's account, and keeps 14 days of backups. Each run adds two files:
 
-Nextcloud is on the same server, so these copies are only off the server once the Nextcloud desktop client syncs `Backups/apex` to another machine.
+- `apex-db-YYYYMMDD-HHMMSS.sql.gz`: the whole database, from `wp db export`
+- `apex-uploads-YYYYMMDD-HHMMSS.tar.gz`: everything in `web/app/uploads`, unpacking to `uploads/`
+
+The uploads archive is a full copy every night, so 14 days of them take up 14 times the size of the uploads folder.
+
+Nextcloud is on the same server, so these copies are only off the server once the Nextcloud desktop client syncs `Backups/Apex` to another machine.
 
 | Piece | Where |
 | --- | --- |
@@ -166,7 +171,7 @@ The script runs as root but dumps as `www-data`. The installed copy is root-owne
    NC_URL=https://ronyn.cx/nextcloud
    NC_USER=<your Nextcloud login>
    NC_APP_PASSWORD=<the app password>
-   NC_DIR=Backups/apex
+   NC_DIR=Backups/Apex
    KEEP_DAYS=14
    ```
 3. Run it once by hand and check it, then turn on the timer:
@@ -178,16 +183,25 @@ The script runs as root but dumps as `www-data`. The installed copy is root-owne
    systemctl list-timers apex-backup.timer
    ```
 
-Each run checks that the dump is complete and that the upload is the right size, and fails otherwise. `systemctl status apex-backup.service` shows whether the last run failed. Retention only deletes files named `apex-db-YYYYMMDD-HHMMSS.sql.gz`, so other files in the folder are safe.
+Each run checks that the dump is complete, that the uploads archive can be read, and that each upload is the right size, and fails otherwise. `systemctl status apex-backup.service` shows whether the last run failed. Retention only deletes files named like the two above, so other files in the folder are safe.
 
 ### Restoring
 
-Download a backup from Nextcloud, copy it to the server, then:
+Download a backup from Nextcloud and copy it to the server. To restore the database:
 
 ```sh
 cd /var/www/apex
 sudo -u www-data wp db export - | gzip > ~/apex-before-restore.sql.gz   # current state, just in case
 gunzip -c ~/apex-db-YYYYMMDD-HHMMSS.sql.gz | sudo -u www-data wp db import -
+```
+
+To restore the uploads, set the current folder aside and unpack the archive in its place:
+
+```sh
+cd /var/www/apex/web/app
+sudo mv uploads ~/uploads-before-restore                       # current state, just in case
+sudo tar -xzf ~/apex-uploads-YYYYMMDD-HHMMSS.tar.gz            # recreates uploads/
+sudo chown -R www-data:www-data uploads
 ```
 
 To load a backup into a local copy instead, import it the same way (without `sudo -u www-data`), then run `wp search-replace 'https://ronyn.cx' 'https://ronyn.test' --all-tables`.
