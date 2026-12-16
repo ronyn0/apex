@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name: Umami Analytics
  * Description: Adds the Umami tracker in production for visitors who aren't logged in.

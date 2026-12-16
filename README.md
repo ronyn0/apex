@@ -2,9 +2,10 @@
 
 A personal WordPress blog at **https://ronyn.cx**, built on [Bedrock](https://roots.io/bedrock/). Composer manages WordPress core, plugins and themes. Logins go through Authentik single sign-on, and Authentik/lldap group membership sets each user's WordPress role. The custom **Apex** theme also serves themed error pages for the other apps behind the reverse proxy.
 
-- **WordPress** 7.1 (`roots/wordpress`), PHP ≥ 8.3
+- **WordPress** 7.2 (`roots/wordpress`), PHP ≥ 8.3
 - **Theme:** [`web/app/themes/apex`](web/app/themes/apex/), a minimal dark classic theme ([theme README](web/app/themes/apex/README.md)). Twenty Twenty-Five is installed as a fallback.
 - **SSO:** [OpenID Connect Generic](https://wordpress.org/plugins/daggerhart-openid-connect-generic/) plugin, configured in [`web/app/mu-plugins/oidc-config.php`](web/app/mu-plugins/oidc-config.php)
+- **Analytics:** self-hosted [Umami](https://umami.is/) at `stats.ronyn.cx`, added by [`web/app/mu-plugins/umami.php`](web/app/mu-plugins/umami.php) in production for visitors who aren't logged in
 - **Deploys:** a GitHub webhook pulls `main` onto the server
 - **Updates:** Dependabot opens Composer update PRs against `dev` every day
 
@@ -18,12 +19,15 @@ web/                       Document root
   app/
     mu-plugins/            Always-on plugins (tracked: single-file ones)
       oidc-config.php      SSO settings and group → role mapping
+      umami.php            Umami tracker (production, logged-out visitors)
     plugins/               Composer-installed (gitignored)
     themes/apex/           The site theme (tracked)
     uploads/               Media (gitignored)
   wp/                      WordPress core, Composer-installed (gitignored)
   deploy.php               Deploy webhook, server-only (gitignored)
 bin/setup-local.sh         Local Apache/PHP/MariaDB setup (Ubuntu)
+bin/backup-db.sh           Database backup to Nextcloud (installed on the server)
+server/systemd/            Backup timer and service for the server
 ```
 
 Everything Composer installs (`vendor/`, `web/wp/`, plugins, third-party themes) is gitignored. `composer.lock` decides what gets installed.
@@ -40,6 +44,8 @@ Copy `.env.example` to `.env` and fill it in. The file is gitignored; keep it `c
 | `AUTH_KEY` … `NONCE_SALT` | Unique random values per environment ([generator](https://roots.io/salts.html)) |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | From the WordPress provider in Authentik |
 | `OIDC_ISSUER` | `https://auth.ronyn.cx/application/o/wordpress/` |
+| `UMAMI_SCRIPT_URL` | `https://stats.ronyn.cx/lib/r.js` |
+| `UMAMI_WEBSITE_ID` | The site's ID from Umami (**Settings → Websites**). The tracker is only added when `WP_ENV` is `production` and both Umami values are set |
 
 Production (no `WP_ENV`, or `production`) blocks file edits and plugin installs from the dashboard. Add or update plugins with Composer instead.
 
@@ -129,6 +135,62 @@ Permalinks are `/%postname%/`. The rewrite rules live in Apache's config rather 
 ```
 
 After changing Apache config, run `sudo apache2ctl configtest && sudo systemctl reload apache2`. Then check that `https://ronyn.cx/nextcloud/status.php` still responds.
+
+## Database backups
+
+A systemd timer on the server backs up the WordPress database to Nextcloud every night around 03:00, into `Backups/apex` in Ron's account, and keeps 14 days of backups. Uploads (`web/app/uploads`) aren't included yet.
+
+Nextcloud is on the same server, so these copies are only off the server once the Nextcloud desktop client syncs `Backups/apex` to another machine.
+
+| Piece | Where |
+| --- | --- |
+| Script | [`bin/backup-db.sh`](bin/backup-db.sh), installed as `/usr/local/sbin/apex-backup-db` |
+| Timer and service | [`server/systemd/`](server/systemd/), installed in `/etc/systemd/system/` |
+| Settings and app password | `/etc/apex-backup.env` (root-only, server-only) |
+| Logs | `journalctl -t apex-backup` |
+
+The script runs as root but dumps as `www-data`. The installed copy is root-owned on purpose: the checkout belongs to `www-data`, so root must never run the script from there. That copy doesn't update on deploy; after changing `bin/backup-db.sh`, install it again.
+
+### Setting it up
+
+1. In Nextcloud, **Personal settings → Security → Devices & sessions**, create an app password named `apex-backup`.
+2. On the server, from `/var/www/apex`:
+   ```sh
+   sudo install -m 755 -o root -g root bin/backup-db.sh /usr/local/sbin/apex-backup-db
+   sudo install -m 644 server/systemd/apex-backup.service server/systemd/apex-backup.timer /etc/systemd/system/
+   sudo install -m 600 /dev/null /etc/apex-backup.env
+   sudoedit /etc/apex-backup.env
+   ```
+   with:
+   ```sh
+   NC_URL=https://ronyn.cx/nextcloud
+   NC_USER=<your Nextcloud login>
+   NC_APP_PASSWORD=<the app password>
+   NC_DIR=Backups/apex
+   KEEP_DAYS=14
+   ```
+3. Run it once by hand and check it, then turn on the timer:
+   ```sh
+   sudo systemctl daemon-reload
+   sudo systemctl start apex-backup.service
+   journalctl -t apex-backup -n 20      # ends with "Backup complete: …"
+   sudo systemctl enable --now apex-backup.timer
+   systemctl list-timers apex-backup.timer
+   ```
+
+Each run checks that the dump is complete and that the upload is the right size, and fails otherwise. `systemctl status apex-backup.service` shows whether the last run failed. Retention only deletes files named `apex-db-YYYYMMDD-HHMMSS.sql.gz`, so other files in the folder are safe.
+
+### Restoring
+
+Download a backup from Nextcloud, copy it to the server, then:
+
+```sh
+cd /var/www/apex
+sudo -u www-data wp db export - | gzip > ~/apex-before-restore.sql.gz   # current state, just in case
+gunzip -c ~/apex-db-YYYYMMDD-HHMMSS.sql.gz | sudo -u www-data wp db import -
+```
+
+To load a backup into a local copy instead, import it the same way (without `sudo -u www-data`), then run `wp search-replace 'https://ronyn.cx' 'https://ronyn.test' --all-tables`.
 
 ## Branches and deployment
 
