@@ -1,7 +1,7 @@
-# Nightly WordPress database backup to Nextcloud. See README.md, "Database backups".
+# Nightly WordPress database and uploads backup to Nextcloud. See README.md, "Backups".
 # Install: sudo install -m 644 server/systemd/apex-backup.* /etc/systemd/system/
 [Unit]
-Description=Back up the Apex WordPress database to Nextcloud
+Description=Back up the Apex WordPress database and uploads to Nextcloud
 Wants=network-online.target
 After=network-online.target mariadb.service apache2.service
 

@@ -1,4 +1,4 @@
-# Runs apex-backup.service every night. See README.md, "Database backups".
+# Runs apex-backup.service every night. See README.md, "Backups".
 [Unit]
 Description=Nightly Apex WordPress database backup
 
