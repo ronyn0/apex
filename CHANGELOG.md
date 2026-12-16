@@ -4,8 +4,15 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-16
+
+Nightly database backups to Nextcloud.
+
 ### Added
 - Nightly database backups to Nextcloud (`bin/backup-db.sh`, `server/systemd/`), keeping 14 days. **Not active until installed on the server**: see README → Database backups.
+
+### Changed
+- Pest 5.3.7 → 5.4.0 (development only; not installed on production).
 
 ## [1.5.0] - 2026-12-10
 
@@ -149,7 +156,8 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/ronyn0/apex/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ronyn0/apex/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ronyn0/apex/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ronyn0/apex/compare/v1.2.2...v1.3.0
