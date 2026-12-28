@@ -4,6 +4,18 @@ Notable changes to this site. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-28
+
+Umami visits are recorded again, and the login plugin is updated.
+
+### Fixed
+- The Umami tracker sent visits to `stats.ronyn.cx/lib/api/r`, which returns 404, so no visits were recorded. Umami assumes its server is in the script's folder (`/lib`). The tag now sets `data-host-url` to `https://stats.ronyn.cx`, so visits go to `/api/r`.
+
+### Changed
+- OpenID Connect Generic 3.11.7 → 3.12.1 (SSO login). It uses refresh tokens again and logs a user out if Authentik rejects a refresh; if that happens, turn off **Enable Refresh Token** in its settings.
+- composer/installers 2.3.0 → 2.4.0.
+- Pint 1.32.3 → 1.33.0 and Pest 5.4.0 → 5.5.0 (development only; not installed on production).
+
 ## [1.7.0] - 2026-12-16
 
 Media uploads in the nightly backup.
@@ -174,7 +186,8 @@ The first tagged release: a custom theme, themed error pages for the other apps 
 - Removed "Howdy" from the admin bar.
 - The deploy webhook script (`web/deploy.php`) is gitignored, so it stays on the server only.
 
-[Unreleased]: https://github.com/ronyn0/apex/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/ronyn0/apex/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/ronyn0/apex/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/ronyn0/apex/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/ronyn0/apex/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ronyn0/apex/compare/v1.4.0...v1.5.0
