@@ -22,6 +22,7 @@ add_action('wp_head', function () {
     wp_print_script_tag([
         'src'             => esc_url(UMAMI_SCRIPT_URL),
         'defer'           => true,
+        'data-host-url'   => 'https://stats.ronyn.cx',
         'data-website-id' => UMAMI_WEBSITE_ID,
         'data-domains'    => 'ronyn.cx',
     ]);
