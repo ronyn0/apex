@@ -1064,15 +1064,15 @@
         },
         {
             "name": "wpackagist-plugin/daggerhart-openid-connect-generic",
-            "version": "3.12.1",
+            "version": "3.13.0",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/daggerhart-openid-connect-generic/",
-                "reference": "tags/3.12.1"
+                "reference": "tags/3.13.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/daggerhart-openid-connect-generic.3.12.1.zip"
+                "url": "https://downloads.wordpress.org/plugin/daggerhart-openid-connect-generic.3.13.0.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
